@@ -663,7 +663,7 @@
     <div class="header">
       <div>
         <div class="header-title">🛡️ GameSec 打卡</div>
-        <div class="header-sub" id="headerSub">PC 游戏安全 / 逆向成长看板</div>
+        <div class="header-sub" id="headerSub">PC 游戏安全 / 逆向成长看板 · v2.1</div>
       </div>
       <div class="date-switcher" id="dateSwitcher">
         <button class="icon-btn" id="prevDay" title="前一天">‹</button>
@@ -709,103 +709,105 @@
   <input type="file" id="importInput" accept="application/json" style="display:none;" />
 
   <script>
-    const STORAGE_KEY = 'gamesec_tracker_state_v2';
+    const STORAGE_KEY = 'gamesec_tracker_state_v2_1';
+    const LEGACY_STORAGE_KEY = 'gamesec_tracker_state_v2';
 
     const DEFAULT_HABITS = [
-      { id: 'h1', name: '无 AI 手写 C/C++ 代码', desc: '戒掉 AI 代写，亲手写/调试 ≥45 分钟' },
-      { id: 'h2', name: '基础算法手敲 1–2 题', desc: 'C++ 实现并独立跑通（Hot 100 基础）' },
-      { id: 'h3', name: '逆向跟书 / 实战与笔记', desc: '《逆向工程原理、技术与CTF实践》或刷题 ≥60 分钟' },
-      { id: 'h4', name: '英文技术输入', desc: 'Cherno C++ / Riot & EA 安全博客 ≥20 分钟' },
-      { id: 'h5', name: '校内必修课与 GPA 维护', desc: '数据库(SQL) / 计安 / 入侵检测（保研底线）' }
+      { id: 'h1', name: '无 AI 独立手写 C/C++ 代码', desc: '亲手编码与调试器单步排查 ≥45 分钟（仅查 MSDN/文档）' },
+      { id: 'h2', name: '基础数据结构与算法 1–2 题', desc: 'C++ 独立敲通核心高频题（守住笔试与一面手撕线）' },
+      { id: 'h3', name: '逆向分析 / 专著实操与笔记', desc: 'IDA+x64dbg 实操、专著跟练或样本/赛题复盘 ≥60 分钟' },
+      { id: 'h5', name: '校内必修课与保研 GPA 维护', desc: '稳住数据库(SQL) / 计安 / 入侵检测绩点（保研底线）' }
     ];
 
     const DEFAULT_CATEGORIES = [
       {
         id: 'c1',
         icon: '🧱',
-        name: '1. C/C++ 底层与基础算法',
-        phase: '阶段一 (12月–1月)',
+        name: '1. C/C++ 编译链接、底层内存与算法',
+        phase: '阶段一 (12月下旬–1月)',
         topics: [
-          { id: 't1_1', name: 'C 基础：printf 格式化、大小端字节序、内存对齐', tag: '基础语法', status: 'doing', note: '' },
-          { id: 't1_2', name: '指针、多级指针、函数指针、空/野/悬垂指针与 UAF', tag: '核心高频', status: 'doing', note: '' },
-          { id: 't1_3', name: 'C++ 对象内存模型：继承、虚函数表(vtable/vptr)调试验证', tag: '逆向必考', status: 'todo', note: '' },
-          { id: 't1_4', name: 'RAII、智能指针与常用 STL (vector/map/string/queue)', tag: '工程基础', status: 'todo', note: '' },
-          { id: 't1_5', name: '基础算法止血：排序/二分/链表/哈希/树遍历 (45题)', tag: '笔面试必过', status: 'todo', note: '' }
+          { id: 't1_1', name: '编译与链接全链路：动静态链接、符号/Name Mangling、CRT 启动与 Debug/Release(-O2) 反汇编差异', tag: '编译链接核心', status: 'doing', note: '' },
+          { id: 't1_2', name: '数据表示与指针体系：大小端、位运算与有符号/无符号扩展、结构体对齐、多级指针与函数指针', tag: '内存底座', status: 'doing', note: '' },
+          { id: 't1_3', name: '动态内存与安全缺陷：栈/堆/全局区布局、RAII/智能指针、缓冲区越界与悬垂指针(UAF)成因', tag: '内存安全', status: 'todo', note: '' },
+          { id: 't1_4', name: 'C++ 对象与标准库内存模型：this 指针、继承与虚表(vptr/vtable)、STL(string/vector)反汇编特征', tag: '逆向必考', status: 'todo', note: '' },
+          { id: 't1_5', name: '基础算法止血线：排序/二分/链表/栈队列/哈希/二叉树遍历（精选 45–50 题无 AI 手撕）', tag: '笔面试必过', status: 'todo', note: '' }
         ]
       },
       {
         id: 'c2',
         icon: '⚙️',
         name: '2. 操作系统与 Windows 底层机制',
-        phase: '阶段一 (12月–1月)',
+        phase: '阶段一 (12月下旬–1月)',
         topics: [
-          { id: 't2_1', name: '虚拟内存、分页/页表(PTE)与内存保护属性(RWX/COW)', tag: 'OS核心', status: 'todo', note: '' },
-          { id: 't2_2', name: '进程/线程同步：互斥锁、临界区、原子操作、死锁与 IPC', tag: '面试重灾区', status: 'todo', note: '' },
-          { id: 't2_3', name: 'Windows 对象与句柄(Handle)、用户态/内核态切换(Syscall)', tag: 'Win底层', status: 'todo', note: '' },
-          { id: 't2_4', name: 'Windows 异常分发机制 (SEH / VEH) 原理', tag: '反调试高频', status: 'todo', note: '' },
-          { id: 't2_5', name: 'Win32 进程枚举与跨进程内存读写 API 实战', tag: '编程实操', status: 'todo', note: '' }
+          { id: 't2_1', name: '虚拟内存管理：虚拟地址空间、页表分页(PTE)与页属性(VirtualAlloc/Protect/Query)', tag: 'OS核心', status: 'todo', note: '' },
+          { id: 't2_2', name: '并发同步与 IPC：临界区/互斥量/信号量/原子操作、死锁排查与共享内存/命名管道通信', tag: '面试高频', status: 'todo', note: '' },
+          { id: 't2_3', name: 'Windows 进程核心结构：TEB/PEB、PEB_LDR_DATA 模块三链表、内核对象/句柄与 Syscall 调用链', tag: 'Win底层核心', status: 'todo', note: '' },
+          { id: 't2_4', name: 'Windows 异常分发机制：KiUserExceptionDispatcher、VEH 与 SEH 分发流程', tag: '攻防基石', status: 'todo', note: '' },
+          { id: 't2_5', name: 'Win32 系统编程实操：进程/线程/模块枚举、动态加载与跨进程内存读写 API', tag: '《Windows核心编程》', status: 'todo', note: '' }
         ]
       },
       {
         id: 'c3',
         icon: '🔍',
-        name: '3. 逆向基础与工具链（联动教材）',
+        name: '3. 二进制逆向基础、脱壳与反调试',
         phase: '阶段二 (2月)',
         topics: [
-          { id: 't3_1', name: 'x86/x64 汇编、堆栈帧与调用约定 (__cdecl/__stdcall/__fastcall)', tag: '教材第2-4章', status: 'todo', note: '' },
-          { id: 't3_2', name: 'PE 文件格式精通 + 手写 200 行 C++ 简易 PE 解析器', tag: '交付项目', status: 'todo', note: '' },
-          { id: 't3_3', name: 'IDA Pro 静态分析实战（Xrefs、结构体还原、F5 对照）', tag: '教材第4章', status: 'todo', note: '' },
-          { id: 't3_4', name: 'x64dbg 动态调试（硬件/内存断点、Patch 导出）', tag: '教材第6章', status: 'todo', note: '' },
-          { id: 't3_5', name: '反调试绕过、花指令、加壳脱壳与 IAT 修复原理', tag: '教材第7章', status: 'todo', note: '' },
-          { id: 't3_6', name: 'CTF Reverse 独立刷题 25–30 题（XOR/RC4/TEA/AES/SMC）', tag: '实战里程', status: 'todo', note: '' }
+          { id: 't3_1', name: 'x86/x64 汇编核心：寄存器/标志位、栈帧平衡、主流调用约定与控制流反汇编还原', tag: '汇编底座', status: 'todo', note: '' },
+          { id: 't3_2', name: 'PE 文件格式深度解析（节表/IAT/EAT/重定位/TLS 回调）+ 手写 C++ PE 解析器', tag: '交付项目', status: 'todo', note: '' },
+          { id: 't3_3', name: 'IDA Pro 静态分析实战：交叉引用(Xrefs)、C 结构体/虚表导入还原与 F5 伪代码修正', tag: '静态分析', status: 'todo', note: '' },
+          { id: 't3_4', name: 'x64dbg 动态调试技术：软件/硬件(DR0-3)/内存断点、条件断点、栈回溯与 Patch', tag: '动态调试', status: 'todo', note: '' },
+          { id: 't3_5', name: '反调试与加壳脱壳原理：常见反调试绕过、花指令/SMC、手动脱壳(找 OEP / Dump / IAT 修复)', tag: '《加密与解密》补强', status: 'todo', note: '' },
+          { id: 't3_6', name: '逆向刷题里程碑：独立完成 25–30 道逆向题并沉淀 WP（常见编码/流密码/分组密码特征识别）', tag: '实战里程', status: 'todo', note: '' }
         ]
       },
       {
         id: 'c4',
         icon: '🎯',
-        name: '4. 游戏外挂原理与 Hook 实战',
+        name: '4. PC 游戏外挂原理、注入/Hook 与渲染对抗',
         phase: '阶段二 (3月)',
         topics: [
-          { id: 't4_1', name: 'Cheat Engine + IDA 联动定位多级指针与静态基址', tag: '教材第11章', status: 'todo', note: '' },
-          { id: 't4_2', name: '手写标准 DLL 注入器（远程线程注入 / APC 概念）', tag: '教材第9章', status: 'todo', note: '' },
-          { id: 't4_3', name: '手写 IAT Hook、Inline Hook（跳板）与 VMT 虚表 Hook', tag: '教材第9章', status: 'todo', note: '' },
-          { id: 't4_4', name: '教材第11章跟练：扫雷 / 植物大战僵尸 / CS1.6 透视矩阵原理', tag: '游戏实战', status: 'todo', note: '' }
+          { id: 't4_1', name: '游戏内存检索与实体结构逆向：CE + IDA 联动定位多级指针静态基址与角色/实体数组', tag: '内存逆向', status: 'todo', note: '' },
+          { id: 't4_2', name: '模块注入技术演进：远程线程/APC 注入手写实操，理解手工映射(Manual Map 无模块落地)原理', tag: '注入技术', status: 'todo', note: '' },
+          { id: 't4_3', name: '执行流劫持(Hook)体系：手写 IAT / Inline(含跳板) / VMT 虚表 Hook，理解 VEH+硬件断点无痕 Hook', tag: 'Hook核心', status: 'todo', note: '' },
+          { id: 't4_4', name: '3D 投影与图形渲染劫持：ViewMatrix(WorldToScreen)、外部透明置顶 Overlay vs 内部 DXGI/D3D11 Present 虚表内绘', tag: '渲染对抗', status: 'todo', note: '' },
+          { id: 't4_5', name: '单机靶场全流程手敲实操：基于入门书靶场(扫雷/PvZ/CS1.6)或开源 FPS 独立实现外部读写与内部 Hook 工具', tag: '工程实操', status: 'todo', note: '' }
         ]
       },
       {
         id: 'c5',
         icon: '🎮',
-        name: '5. 现代游戏引擎与软件保护',
+        name: '5. 现代商业游戏引擎与软件保护',
         phase: '阶段三 (4月)',
         topics: [
-          { id: 't5_1', name: 'Unity Mono (dnSpy) 与 IL2CPP (GameAssembly + metadata) 机制', tag: '教材第8章 · 米哈游核心', status: 'todo', note: '' },
-          { id: 't5_2', name: 'Il2CppDumper 实操拆解一款开源/自建 Unity 游戏 + 防 Dump 思路', tag: '工业界对齐', status: 'todo', note: '' },
-          { id: 't5_3', name: 'Unreal Engine 逆向常识（GWorld / GObjects / GNames / 反射）', tag: '腾讯/拳头常用', status: 'todo', note: '' },
-          { id: 't5_4', name: '代码混淆与软件保护原理（LLVM/OLLVM 控制流平坦化、VMP 思想）', tag: '保护核心', status: 'todo', note: '' }
+          { id: 't5_1', name: 'Unity 引擎逆向基础：Mono(dnSpy 反编译 IL) 与 IL2CPP(GameAssembly.dll + global-metadata.dat) 架构对比', tag: '上海大厂核心', status: 'todo', note: '' },
+          { id: 't5_2', name: 'Unity IL2CPP 实战与保护：Il2CppDumper 还原开源/自建游戏符号，理解商业 metadata 加密防 Dump 思路', tag: '引擎安全实战', status: 'todo', note: '' },
+          { id: 't5_3', name: 'Unreal Engine(UE4/UE5) 逆向架构：GWorld / GNames / GObjects 全局结构与 UObject 反射机制', tag: '主流端游引擎', status: 'todo', note: '' },
+          { id: 't5_4', name: '编译期混淆与虚拟机保护原理：OLLVM（控制流平坦化等）与 VMP（字节码解释器）核心思想与分析切入点', tag: '软件保护', status: 'todo', note: '' }
         ]
       },
       {
         id: 'c6',
         icon: '🌐',
-        name: '6. 网络协议与联机游戏安全',
-        phase: '阶段三 (5月)',
+        name: '6. 游戏网络同步架构与协议逆向',
+        phase: '阶段三 (5月上旬)',
         topics: [
-          { id: 't6_1', name: 'Wireshark 抓包 + 自定义二进制协议 / Protobuf 基础', tag: '网络基础', status: 'todo', note: '' },
-          { id: 't6_2', name: 'Hook ws2_32 send/recv 拦截客户端加密前明文封包', tag: '协议逆向', status: 'todo', note: '' },
-          { id: 't6_3', name: '服务端防作弊：重放、加速/穿墙校验、并发竞争条件(Race Condition)', tag: '业务安全', status: 'todo', note: '' }
+          { id: 't6_1', name: '联机同步架构安全：帧同步(Lockstep 全图透视成因与视野裁剪) vs 状态同步(服务端权威与延迟补偿隐患)', tag: '面试高频母题', status: 'todo', note: '' },
+          { id: 't6_2', name: '游戏通信协议分析：TCP vs 可靠 UDP(KCP/ENet/QUIC)、自定义二进制封包头与 Protobuf 序列化特征', tag: '协议基础', status: 'todo', note: '' },
+          { id: 't6_3', name: '加密协议逆向定位实战：从底层 send/WSASend 调用栈回溯定位“加密前/反序列化处”的明文收发包分发函数', tag: '协议逆向核心', status: 'todo', note: '' },
+          { id: 't6_4', name: '协议层攻击面与防守：封包字段篡改、重放攻击(Seq/时间戳防御)、高频发包与服务端状态机/数值校验', tag: '联机防作弊', status: 'todo', note: '' }
         ]
       },
       {
         id: 'c7',
         icon: '🛡️',
-        name: '7. 反作弊防守项目、竞赛与内核进阶',
+        name: '7. 反作弊防守工程、竞赛与内核进阶',
         phase: '阶段三–四 (4月–8月)',
         topics: [
-          { id: 't7_1', name: '复盘近 3 年腾讯游戏安全竞赛 PC 初赛 WP + 参加 4 月比赛', tag: '4月节点', status: 'todo', note: '' },
-          { id: 't7_2', name: '王牌简历项目：轻量级用户态反作弊框架 Mini-AC（防注入/Hook/Patch）', tag: '5月核心产出', status: 'todo', note: '' },
-          { id: 't7_3', name: '中英文双语简历 + 技术博客沉淀 + 暑期实习阶梯投递', tag: '6月节点', status: 'todo', note: '' },
-          { id: 't7_4', name: '（进阶）VMware + WinDbg 双机调试与 Windows 内核驱动入门', tag: '7–8月进阶', status: 'todo', note: '' },
-          { id: 't7_5', name: '（保研预案）调研上海高校系统安全/二进制实战派专硕导师', tag: '6–8月决策', status: 'todo', note: '' }
+          { id: 't7_1', name: '赛事练兵：精读近 3 年腾讯游戏安全竞赛 PC 初赛 WP + 参加 4 月比赛并输出深度复盘博客', tag: '4月实战检验', status: 'todo', note: '' },
+          { id: 't7_2', name: '原创项目 Mini-AC（基础防线）：PEB 模块白名单校验、.text 完整性校验(抓 Inline Hook/Patch)、IAT/虚表校验与反调试', tag: '5月核心产出', status: 'todo', note: '' },
+          { id: 't7_3', name: 'Mini-AC 进阶防追问模块：VirtualQuery 扫描异常私有可执行内存(抓 Manual Map)、栈回溯与透明 Overlay 窗口检测 + Direct Syscall 认知', tag: '面试加分护城河', status: 'todo', note: '' },
+          { id: 't7_4', name: '求职交付：整理 GitHub 架构图与攻防演示、沉淀原创技术博客、6 月开启暑期实习阶梯投递', tag: '6月求职节点', status: 'todo', note: '' },
+          { id: 't7_5', name: '（7–8月分流与内核入门）VMware + WinDbg 双机调试与驱动回调(ObRegisterCallbacks)入门 & 上海 985 实战派专硕预推免', tag: '暑期分岔口', status: 'todo', note: '' }
         ]
       }
     ];
@@ -840,12 +842,26 @@
           }
         }
       } catch (e) {}
-      return {
+      let migratedLogs = {};
+      try {
+        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacyRaw) {
+          const legacy = JSON.parse(legacyRaw);
+          if (legacy && legacy.logs && typeof legacy.logs === 'object') {
+            migratedLogs = legacy.logs;
+          }
+        }
+      } catch (e) {}
+      const fresh = {
         habits: JSON.parse(JSON.stringify(DEFAULT_HABITS)),
         categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
-        logs: {}, // { 'YYYY-MM-DD': { habitId: true } }
+        logs: migratedLogs, // { 'YYYY-MM-DD': { habitId: true } }
         collapsed: {}
       };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+      } catch (e) {}
+      return fresh;
     }
 
     let state = loadState();
@@ -1403,6 +1419,7 @@
     function resetAll() {
       if (!confirm('确定重置为默认路线图并清空所有打卡记录吗？建议先导出备份！')) return;
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
       state = loadState();
       render();
       showToast('已重置为默认课程表');
@@ -1431,9 +1448,18 @@
       }
     });
 
-    // Register Service Worker for Android PWA offline install
+    // Register Service Worker for Android PWA offline install & seamless version upgrade
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        reg.update().catch(() => {});
+      }).catch(() => {});
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
+      });
     }
 
     render();
