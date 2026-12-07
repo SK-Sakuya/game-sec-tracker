@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>GameSec 成长打卡</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2640;
+      --border: rgba(148, 163, 184, 0.14);
+      --text: #f1f5f9;
+      --text-dim: #94a3b8;
+      --text-muted: #64748b;
+      --primary: #38bdf8;
+      --primary-bg: rgba(56, 189, 248, 0.14);
+      --doing: #f59e0b;
+      --doing-bg: rgba(245, 158, 11, 0.15);
+      --done: #22c55e;
+      --done-bg: rgba(34, 197, 94, 0.15);
+      --danger: #ef4444;
+      --radius: 16px;
+      --nav-h: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 16px 14px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .header-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .header-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+    .date-switcher {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      padding: 2px 6px;
+      font-size: 15px;
+      border-radius: 6px;
+    }
+    .icon-btn:active {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .hero-card {
+      background: linear-gradient(135deg, #132240 0%, #151c36 100%);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .hero-stats {
+      flex: 1;
+    }
+    .hero-label {
+      font-size: 12px;
+      color: var(--primary);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .hero-big {
+      font-size: 24px;
+      font-weight: 800;
+      margin: 2px 0 4px;
+    }
+    .hero-meta {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+    .ring-wrap {
+      width: 68px;
+      height: 68px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 68px;
+      height: 68px;
+    }
+    .ring-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Section Titles */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 18px 2px 10px;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-ghost {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .btn-ghost:active { opacity: 0.75; }
+
+    /* Habit Items */
+    .habit-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .habit-item:active {
+      transform: scale(0.985);
+    }
+    .habit-item.checked {
+      border-color: rgba(34, 197, 94, 0.4);
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.08), var(--surface));
+    }
+    .check-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: transparent;
+      transition: all 0.18s ease;
+    }
+    .habit-item.checked .check-circle {
+      background: var(--done);
+      border-color: var(--done);
+      color: #052e16;
+    }
+    .habit-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .habit-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .habit-item.checked .habit-name {
+      color: #cbd5e1;
+      text-decoration: line-through;
+      text-decoration-color: rgba(148, 163, 184, 0.5);
+    }
+    .habit-desc {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+    .habit-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .streak-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--doing);
+    }
+    .week-dots {
+      display: flex;
+      gap: 3px;
+    }
+    .w-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.22);
+    }
+    .w-dot.on {
+      background: var(--done);
+    }
+
+    /* Filter Pills */
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--primary-bg);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Category Accordion */
+    .cat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .cat-head {
+      padding: 14px 15px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .cat-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cat-counts {
+      font-size: 12px;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+    .bar-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+      display: flex;
+    }
+    .bar-done {
+      background: var(--done);
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+    .bar-doing {
+      background: var(--doing);
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+    .cat-body {
+      border-top: 1px solid var(--border);
+      padding: 6px 12px 12px;
+    }
+    .cat-body.collapsed {
+      display: none;
+    }
+
+    /* Topic Row */
+    .topic-row {
+      padding: 10px 4px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+    }
+    .topic-row:last-of-type {
+      border-bottom: none;
+    }
+    .topic-main {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .topic-text {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .topic-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .topic-name.is-done {
+      color: var(--text-dim);
+      text-decoration: line-through;
+    }
+    .topic-tag {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .status-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .status-todo {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-dim);
+    }
+    .status-doing {
+      background: var(--doing-bg);
+      color: var(--doing);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .status-done {
+      background: var(--done-bg);
+      color: var(--done);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+    .topic-note-box {
+      margin-top: 8px;
+      display: none;
+    }
+    .topic-note-box.open {
+      display: block;
+    }
+    .note-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 54px;
+    }
+    .note-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .tiny-del {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .note-preview {
+      font-size: 12px;
+      color: var(--primary);
+      margin-top: 4px;
+      opacity: 0.9;
+    }
+
+    /* Focus mini chips on Home */
+    .focus-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border-left: 3px solid var(--doing);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .focus-chip-title {
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .focus-chip-cat {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* Overview Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 22px;
+      font-weight: 800;
+    }
+    .stat-lbl {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    /* 28-day heatmap */
+    .heatmap {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .hm-cell {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .hm-l1 { background: rgba(34, 197, 94, 0.24); color: #bbf7d0; }
+    .hm-l2 { background: rgba(34, 197, 94, 0.52); color: #f0fdf4; }
+    .hm-l3 { background: rgba(34, 197, 94, 0.85); color: #052e16; font-weight: 700; }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #082f49;
+      border-color: var(--primary);
+    }
+    .btn-danger {
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      z-index: 50;
+    }
+    .nav-inner {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+    }
+    .nav-item {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-item .nav-ico { font-size: 20px; }
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    /* Modal */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-mask.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      background: var(--surface);
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      border-top: 1px solid var(--border);
+      padding: 18px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+    }
+    .modal h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+    .field {
+      margin-bottom: 10px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+    }
+    .field input, .field select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #1e293b;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.25s ease;
+      z-index: 200;
+      pointer-events: none;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-hint {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 18px 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div>
+        <div class="header-title">🛡️ GameSec 打卡</div>
+        <div class="header-sub" id="headerSub">PC 游戏安全 / 逆向成长看板</div>
+      </div>
+      <div class="date-switcher" id="dateSwitcher">
+        <button class="icon-btn" id="prevDay" title="前一天">‹</button>
+        <span id="dateLabel">今天</span>
+        <button class="icon-btn" id="nextDay" title="后一天">›</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: TODAY -->
+    <section id="tab-today"></section>
+
+    <!-- TAB 2: TREE -->
+    <section id="tab-tree" style="display:none;"></section>
+
+    <!-- TAB 3: OVERVIEW -->
+    <section id="tab-overview" style="display:none;"></section>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button class="nav-item active" data-tab="today">
+        <span class="nav-ico">✅</span>
+        <span>今日打卡</span>
+      </button>
+      <button class="nav-item" data-tab="tree">
+        <span class="nav-ico">🌳</span>
+        <span>知识树</span>
+      </button>
+      <button class="nav-item" data-tab="overview">
+        <span class="nav-ico">📊</span>
+        <span>总览备份</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal -->
+  <div class="modal-mask" id="modalMask">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <input type="file" id="importInput" accept="application/json" style="display:none;" />
+
+  <script>
+    const STORAGE_KEY = 'gamesec_tracker_state_v2';
+
+    const DEFAULT_HABITS = [
+      { id: 'h1', name: '无 AI 手写 C/C++ 代码', desc: '戒掉 AI 代写，亲手写/调试 ≥45 分钟' },
+      { id: 'h2', name: '基础算法手敲 1–2 题', desc: 'C++ 实现并独立跑通（Hot 100 基础）' },
+      { id: 'h3', name: '逆向跟书 / 实战与笔记', desc: '《逆向工程原理、技术与CTF实践》或刷题 ≥60 分钟' },
+      { id: 'h4', name: '英文技术输入', desc: 'Cherno C++ / Riot & EA 安全博客 ≥20 分钟' },
+      { id: 'h5', name: '校内必修课与 GPA 维护', desc: '数据库(SQL) / 计安 / 入侵检测（保研底线）' }
+    ];
+
+    const DEFAULT_CATEGORIES = [
+      {
+        id: 'c1',
+        icon: '🧱',
+        name: '1. C/C++ 底层与基础算法',
+        phase: '阶段一 (12月–1月)',
+        topics: [
+          { id: 't1_1', name: 'C 基础：printf 格式化、大小端字节序、内存对齐', tag: '基础语法', status: 'doing', note: '' },
+          { id: 't1_2', name: '指针、多级指针、函数指针、空/野/悬垂指针与 UAF', tag: '核心高频', status: 'doing', note: '' },
+          { id: 't1_3', name: 'C++ 对象内存模型：继承、虚函数表(vtable/vptr)调试验证', tag: '逆向必考', status: 'todo', note: '' },
+          { id: 't1_4', name: 'RAII、智能指针与常用 STL (vector/map/string/queue)', tag: '工程基础', status: 'todo', note: '' },
+          { id: 't1_5', name: '基础算法止血：排序/二分/链表/哈希/树遍历 (45题)', tag: '笔面试必过', status: 'todo', note: '' }
+        ]
+      },
+      {
+        id: 'c2',
+        icon: '⚙️',
+        name: '2. 操作系统与 Windows 底层机制',
+        phase: '阶段一 (12月–1月)',
+        topics: [
+          { id: 't2_1', name: '虚拟内存、分页/页表(PTE)与内存保护属性(RWX/COW)', tag: 'OS核心', status: 'todo', note: '' },
+          { id: 't2_2', name: '进程/线程同步：互斥锁、临界区、原子操作、死锁与 IPC', tag: '面试重灾区', status: 'todo', note: '' },
+          { id: 't2_3', name: 'Windows 对象与句柄(Handle)、用户态/内核态切换(Syscall)', tag: 'Win底层', status: 'todo', note: '' },
+          { id: 't2_4', name: 'Windows 异常分发机制 (SEH / VEH) 原理', tag: '反调试高频', status: 'todo', note: '' },
+          { id: 't2_5', name: 'Win32 进程枚举与跨进程内存读写 API 实战', tag: '编程实操', status: 'todo', note: '' }
+        ]
+      },
+      {
+        id: 'c3',
+        icon: '🔍',
+        name: '3. 逆向基础与工具链（联动教材）',
+        phase: '阶段二 (2月)',
+        topics: [
+          { id: 't3_1', name: 'x86/x64 汇编、堆栈帧与调用约定 (__cdecl/__stdcall/__fastcall)', tag: '教材第2-4章', status: 'todo', note: '' },
+          { id: 't3_2', name: 'PE 文件格式精通 + 手写 200 行 C++ 简易 PE 解析器', tag: '交付项目', status: 'todo', note: '' },
+          { id: 't3_3', name: 'IDA Pro 静态分析实战（Xrefs、结构体还原、F5 对照）', tag: '教材第4章', status: 'todo', note: '' },
+          { id: 't3_4', name: 'x64dbg 动态调试（硬件/内存断点、Patch 导出）', tag: '教材第6章', status: 'todo', note: '' },
+          { id: 't3_5', name: '反调试绕过、花指令、加壳脱壳与 IAT 修复原理', tag: '教材第7章', status: 'todo', note: '' },
+          { id: 't3_6', name: 'CTF Reverse 独立刷题 25–30 题（XOR/RC4/TEA/AES/SMC）', tag: '实战里程', status: 'todo', note: '' }
+        ]
+      },
+      {
+        id: 'c4',
+        icon: '🎯',
+        name: '4. 游戏外挂原理与 Hook 实战',
+        phase: '阶段二 (3月)',
+        topics: [
+          { id: 't4_1', name: 'Cheat Engine + IDA 联动定位多级指针与静态基址', tag: '教材第11章', status: 'todo', note: '' },
+          { id: 't4_2', name: '手写标准 DLL 注入器（远程线程注入 / APC 概念）', tag: '教材第9章', status: 'todo', note: '' },
+          { id: 't4_3', name: '手写 IAT Hook、Inline Hook（跳板）与 VMT 虚表 Hook', tag: '教材第9章', status: 'todo', note: '' },
+          { id: 't4_4', name: '教材第11章跟练：扫雷 / 植物大战僵尸 / CS1.6 透视矩阵原理', tag: '游戏实战', status: 'todo', note: '' }
+        ]
+      },
+      {
+        id: 'c5',
+        icon: '🎮',
+        name: '5. 现代游戏引擎与软件保护',
+        phase: '阶段三 (4月)',
+        topics: [
+          { id: 't5_1', name: 'Unity Mono (dnSpy) 与 IL2CPP (GameAssembly + metadata) 机制', tag: '教材第8章 · 米哈游核心', status: 'todo', note: '' },
+          { id: 't5_2', name: 'Il2CppDumper 实操拆解一款开源/自建 Unity 游戏 + 防 Dump 思路', tag: '工业界对齐', status: 'todo', note: '' },
+          { id: 't5_3', name: 'Unreal Engine 逆向常识（GWorld / GObjects / GNames / 反射）', tag: '腾讯/拳头常用', status: 'todo', note: '' },
+          { id: 't5_4', name: '代码混淆与软件保护原理（LLVM/OLLVM 控制流平坦化、VMP 思想）', tag: '保护核心', status: 'todo', note: '' }
+        ]
+      },
+      {
+        id: 'c6',
+        icon: '🌐',
+        name: '6. 网络协议与联机游戏安全',
+        phase: '阶段三 (5月)',
+        topics: [
+          { id: 't6_1', name: 'Wireshark 抓包 + 自定义二进制协议 / Protobuf 基础', tag: '网络基础', status: 'todo', note: '' },
+          { id: 't6_2', name: 'Hook ws2_32 send/recv 拦截客户端加密前明文封包', tag: '协议逆向', status: 'todo', note: '' },
+          { id: 't6_3', name: '服务端防作弊：重放、加速/穿墙校验、并发竞争条件(Race Condition)', tag: '业务安全', status: 'todo', note: '' }
+        ]
+      },
+      {
+        id: 'c7',
+        icon: '🛡️',
+        name: '7. 反作弊防守项目、竞赛与内核进阶',
+        phase: '阶段三–四 (4月–8月)',
+        topics: [
+          { id: 't7_1', name: '复盘近 3 年腾讯游戏安全竞赛 PC 初赛 WP + 参加 4 月比赛', tag: '4月节点', status: 'todo', note: '' },
+          { id: 't7_2', name: '王牌简历项目：轻量级用户态反作弊框架 Mini-AC（防注入/Hook/Patch）', tag: '5月核心产出', status: 'todo', note: '' },
+          { id: 't7_3', name: '中英文双语简历 + 技术博客沉淀 + 暑期实习阶梯投递', tag: '6月节点', status: 'todo', note: '' },
+          { id: 't7_4', name: '（进阶）VMware + WinDbg 双机调试与 Windows 内核驱动入门', tag: '7–8月进阶', status: 'todo', note: '' },
+          { id: 't7_5', name: '（保研预案）调研上海高校系统安全/二进制实战派专硕导师', tag: '6–8月决策', status: 'todo', note: '' }
+        ]
+      }
+    ];
+
+    function fmtDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseDate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(str, delta) {
+      const d = parseDate(str);
+      d.setDate(d.getDate() + delta);
+      return fmtDate(d);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.habits) && Array.isArray(parsed.categories)) {
+            parsed.logs = parsed.logs || {};
+            parsed.collapsed = parsed.collapsed || {};
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return {
+        habits: JSON.parse(JSON.stringify(DEFAULT_HABITS)),
+        categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+        logs: {}, // { 'YYYY-MM-DD': { habitId: true } }
+        collapsed: {}
+      };
+    }
+
+    let state = loadState();
+    let currentTab = 'today';
+    let selectedDate = fmtDate(new Date());
+    let treeFilter = 'all'; // all | doing | todo | done
+    let openNoteId = null;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function getHabitStreak(habitId, refDate) {
+      let streak = 0;
+      let cursor = refDate;
+      // If not checked on refDate, check from yesterday so streak feels fair
+      if (!(state.logs[cursor] && state.logs[cursor][habitId])) {
+        cursor = addDays(cursor, -1);
+      }
+      while (state.logs[cursor] && state.logs[cursor][habitId]) {
+        streak++;
+        cursor = addDays(cursor, -1);
+      }
+      return streak;
+    }
+
+    function getGlobalActiveStreak() {
+      let streak = 0;
+      let cursor = fmtDate(new Date());
+      const hasAny = (dt) => state.logs[dt] && Object.values(state.logs[dt]).some(Boolean);
+      if (!hasAny(cursor)) cursor = addDays(cursor, -1);
+      while (hasAny(cursor)) {
+        streak++;
+        cursor = addDays(cursor, -1);
+      }
+      return streak;
+    }
+
+    function updateHeader() {
+      const todayStr = fmtDate(new Date());
+      const yestStr = addDays(todayStr, -1);
+      const label = selectedDate === todayStr ? '今天' : (selectedDate === yestStr ? '昨天' : selectedDate.slice(5));
+      document.getElementById('dateLabel').textContent = label;
+      document.getElementById('dateSwitcher').style.display = currentTab === 'today' ? 'flex' : 'none';
+      document.getElementById('nextDay').style.opacity = selectedDate >= todayStr ? '0.3' : '1';
+    }
+
+    function renderToday() {
+      const container = document.getElementById('tab-today');
+      const dayLog = state.logs[selectedDate] || {};
+      const totalH = state.habits.length;
+      const doneH = state.habits.filter(h => dayLog[h.id]).length;
+      const pct = totalH ? Math.round((doneH / totalH) * 100) : 0;
+      const circ = 2 * Math.PI * 28;
+      const offset = circ * (1 - pct / 100);
+      const streak = getGlobalActiveStreak();
+
+      // Active doing topics
+      const doingTopics = [];
+      state.categories.forEach(c => {
+        c.topics.forEach(t => {
+          if (t.status === 'doing') doingTopics.push({ cat: c.name, catId: c.id, topic: t });
+        });
+      });
+
+      const last7 = [];
+      for (let i = 6; i >= 0; i--) last7.push(addDays(selectedDate, -i));
+
+      let html = `
+        <div class="card hero-card">
+          <div class="hero-stats">
+            <div class="hero-label">Daily Check-in · ${selectedDate}</div>
+            <div class="hero-big">${doneH} / ${totalH} 项已完成</div>
+            <div class="hero-meta">🔥 已连续学习打卡 <strong>${streak}</strong> 天 · 正在攻克 <strong>${doingTopics.length}</strong> 个知识点</div>
+          </div>
+          <div class="ring-wrap">
+            <svg viewBox="0 0 68 68">
+              <circle cx="34" cy="34" r="28" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="6"/>
+              <circle cx="34" cy="34" r="28" fill="none" stroke="${pct === 100 ? '#22c55e' : '#38bdf8'}" stroke-width="6"
+                stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"/>
+            </svg>
+            <div class="ring-text">${pct}%</div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <div class="section-title">📌 长期练习打卡（点击勾选）</div>
+          <button class="btn-ghost" onclick="openAddHabitModal()">+ 新增习惯</button>
+        </div>
+      `;
+
+      if (!state.habits.length) {
+        html += `<div class="card empty-hint">还没有长期打卡项，点右上角添加一个吧。</div>`;
+      } else {
+        state.habits.forEach(h => {
+          const checked = !!dayLog[h.id];
+          const hStreak = getHabitStreak(h.id, selectedDate);
+          const dots = last7.map(d => `<span class="w-dot ${state.logs[d] && state.logs[d][h.id] ? 'on' : ''}"></span>`).join('');
+          html += `
+            <div class="habit-item ${checked ? 'checked' : ''}" onclick="toggleHabit('${h.id}')">
+              <div class="check-circle">✓</div>
+              <div class="habit-body">
+                <div class="habit-name">${escapeHtml(h.name)}</div>
+                <div class="habit-desc">${escapeHtml(h.desc || '')}</div>
+              </div>
+              <div class="habit-right" onclick="event.stopPropagation(); openEditHabitModal('${h.id}')">
+                <span class="streak-pill">🔥 ${hStreak}天</span>
+                <div class="week-dots" title="近7天">${dots}</div>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      html += `
+        <div class="section-head">
+          <div class="section-title">🔥 当前正在学（一目了然）</div>
+          <button class="btn-ghost" onclick="switchTab('tree')">管理知识树 →</button>
+        </div>
+        <div class="card" style="padding:12px;">
+      `;
+
+      if (!doingTopics.length) {
+        html += `<div class="empty-hint">目前没有标记为「在学」的知识点，去「知识树」挑 2–3 个点亮吧！</div>`;
+      } else {
+        doingTopics.forEach(({ cat, catId, topic }) => {
+          html += `
+            <div class="focus-chip">
+              <div style="min-width:0;">
+                <div class="focus-chip-title">${escapeHtml(topic.name)}</div>
+                <div class="focus-chip-cat">${escapeHtml(cat)}</div>
+              </div>
+              <button class="status-btn status-doing" onclick="cycleTopicStatus('${catId}','${topic.id}')">在学 ↻</button>
+            </div>
+          `;
+        });
+      }
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    function renderTree() {
+      const container = document.getElementById('tab-tree');
+      let cntAll = 0, cntDoing = 0, cntTodo = 0, cntDone = 0;
+      state.categories.forEach(c => c.topics.forEach(t => {
+        cntAll++;
+        if (t.status === 'doing') cntDoing++;
+        else if (t.status === 'done') cntDone++;
+        else cntTodo++;
+      }));
+
+      let html = `
+        <div class="filter-row">
+          <button class="filter-pill ${treeFilter === 'all' ? 'active' : ''}" onclick="setTreeFilter('all')">全部 (${cntAll})</button>
+          <button class="filter-pill ${treeFilter === 'doing' ? 'active' : ''}" onclick="setTreeFilter('doing')">🔥 在学 (${cntDoing})</button>
+          <button class="filter-pill ${treeFilter === 'todo' ? 'active' : ''}" onclick="setTreeFilter('todo')">⬜ 未学 (${cntTodo})</button>
+          <button class="filter-pill ${treeFilter === 'done' ? 'active' : ''}" onclick="setTreeFilter('done')">✅ 已学 (${cntDone})</button>
+        </div>
+      `;
+
+      let renderedAny = false;
+      state.categories.forEach(cat => {
+        const total = cat.topics.length;
+        const done = cat.topics.filter(t => t.status === 'done').length;
+        const doing = cat.topics.filter(t => t.status === 'doing').length;
+        const filtered = cat.topics.filter(t => treeFilter === 'all' || t.status === treeFilter);
+        if (treeFilter !== 'all' && !filtered.length) return;
+        renderedAny = true;
+
+        const isCollapsed = treeFilter === 'all' && !!state.collapsed[cat.id];
+        const donePct = total ? (done / total) * 100 : 0;
+        const doingPct = total ? (doing / total) * 100 : 0;
+
+        html += `
+          <div class="cat-card">
+            <div class="cat-head" onclick="toggleCat('${cat.id}')">
+              <div class="cat-top">
+                <div class="cat-title">${cat.icon} ${escapeHtml(cat.name)}</div>
+                <div class="cat-counts">${done}/${total}${doing ? ` · 🔥${doing}` : ''} ${isCollapsed ? '▸' : '▾'}</div>
+              </div>
+              <div class="bar-track">
+                <div class="bar-done" style="width:${donePct}%"></div>
+                <div class="bar-doing" style="width:${doingPct}%"></div>
+              </div>
+            </div>
+            <div class="cat-body ${isCollapsed ? 'collapsed' : ''}">
+        `;
+
+        filtered.forEach(t => {
+          const stLabel = t.status === 'done' ? '✅ 已学' : (t.status === 'doing' ? '🔥 在学' : '⬜ 未学');
+          const stClass = `status-${t.status}`;
+          const noteOpen = openNoteId === t.id;
+          html += `
+            <div class="topic-row">
+              <div class="topic-main">
+                <div class="topic-text" onclick="toggleNote('${t.id}')">
+                  <div class="topic-name ${t.status === 'done' ? 'is-done' : ''}">${escapeHtml(t.name)}</div>
+                  <div class="topic-tag">${escapeHtml(t.tag || cat.phase)} · 点此写进度备注</div>
+                  ${t.note && !noteOpen ? `<div class="note-preview">📝 ${escapeHtml(t.note)}</div>` : ''}
+                </div>
+                <button class="status-btn ${stClass}" onclick="cycleTopicStatus('${cat.id}','${t.id}')">${stLabel}</button>
+              </div>
+              <div class="topic-note-box ${noteOpen ? 'open' : ''}">
+                <textarea class="note-input" id="note-${t.id}" placeholder="记录当前看到第几页、卡点或 GitHub 笔记链接...">${escapeHtml(t.note || '')}</textarea>
+                <div class="note-actions">
+                  <button class="tiny-del" onclick="deleteTopic('${cat.id}','${t.id}')">删除该条</button>
+                  <button class="btn-ghost" onclick="saveNote('${cat.id}','${t.id}')">保存备注</button>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+
+        if (treeFilter === 'all') {
+          html += `
+            <div style="padding-top:8px; text-align:right;">
+              <button class="btn-ghost" onclick="openAddTopicModal('${cat.id}')">+ 添加知识点</button>
+            </div>
+          `;
+        }
+        html += `</div></div>`;
+      });
+
+      if (!renderedAny) {
+        html += `<div class="card empty-hint">该筛选分类下暂时没有知识点。</div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function renderOverview() {
+      const container = document.getElementById('tab-overview');
+      let total = 0, done = 0, doing = 0, todo = 0;
+      state.categories.forEach(c => c.topics.forEach(t => {
+        total++;
+        if (t.status === 'done') done++;
+        else if (t.status === 'doing') doing++;
+        else todo++;
+      }));
+      const overallPct = total ? Math.round((done / total) * 100) : 0;
+
+      // 28 day heatmap
+      const todayStr = fmtDate(new Date());
+      let hmHtml = '';
+      for (let i = 27; i >= 0; i--) {
+        const dt = addDays(todayStr, -i);
+        const log = state.logs[dt] || {};
+        const count = state.habits.filter(h => log[h.id]).length;
+        const ratio = state.habits.length ? count / state.habits.length : 0;
+        let cls = '';
+        if (ratio >= 0.8) cls = 'hm-l3';
+        else if (ratio >= 0.4) cls = 'hm-l2';
+        else if (count > 0) cls = 'hm-l1';
+        hmHtml += `<div class="hm-cell ${cls}" title="${dt}: ${count}/${state.habits.length}">${dt.slice(8)}</div>`;
+      }
+
+      let catRows = state.categories.map(c => {
+        const t = c.topics.length;
+        const d = c.topics.filter(x => x.status === 'done').length;
+        const g = c.topics.filter(x => x.status === 'doing').length;
+        const pDone = t ? (d / t) * 100 : 0;
+        const pDoing = t ? (g / t) * 100 : 0;
+        return `
+          <div style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+              <span>${c.icon} ${escapeHtml(c.name)}</span>
+              <span style="color:var(--text-dim);">${d}/${t}</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-done" style="width:${pDone}%"></div>
+              <div class="bar-doing" style="width:${pDoing}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-num" style="color:var(--done);">${done}</div>
+            <div class="stat-lbl">✅ 已学完 (${overallPct}%)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" style="color:var(--doing);">${doing}</div>
+            <div class="stat-lbl">🔥 正在学</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" style="color:var(--text-dim);">${todo}</div>
+            <div class="stat-lbl">⬜ 待学习</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title" style="margin-bottom:10px;">📈 七大模块掌握进度</div>
+          ${catRows}
+        </div>
+
+        <div class="card">
+          <div class="section-title">🗓️ 近 28 天打卡热力图</div>
+          <div class="heatmap">${hmHtml}</div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">💾 数据备份与同步（防清理缓存丢失）</div>
+          <div style="font-size:12px;color:var(--text-dim);margin-top:4px;">
+            所有进度保存在本地浏览器中。建议每周导出一次 JSON 备份，换手机或电脑/手机互传也能一键恢复。
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="exportData()">导出 JSON 备份</button>
+            <button class="btn" onclick="triggerImport()">导入恢复备份</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-danger" onclick="resetAll()">重置为默认课程表</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      updateHeader();
+      document.getElementById('tab-today').style.display = currentTab === 'today' ? 'block' : 'none';
+      document.getElementById('tab-tree').style.display = currentTab === 'tree' ? 'block' : 'none';
+      document.getElementById('tab-overview').style.display = currentTab === 'overview' ? 'block' : 'none';
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === currentTab);
+      });
+      if (currentTab === 'today') renderToday();
+      else if (currentTab === 'tree') renderTree();
+      else renderOverview();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      render();
+    }
+
+    function toggleHabit(id) {
+      if (!state.logs[selectedDate]) state.logs[selectedDate] = {};
+      state.logs[selectedDate][id] = !state.logs[selectedDate][id];
+      saveState();
+      render();
+      if (state.logs[selectedDate][id]) showToast('打卡成功，继续稳扎稳打！');
+    }
+
+    function cycleTopicStatus(catId, topicId) {
+      const cat = state.categories.find(c => c.id === catId);
+      const t = cat && cat.topics.find(x => x.id === topicId);
+      if (!t) return;
+      const order = ['todo', 'doing', 'done'];
+      t.status = order[(order.indexOf(t.status) + 1) % 3];
+      saveState();
+      render();
+      const map = { todo: '已重置为「未学」', doing: '已标记为「🔥 在学」', done: '恭喜！标记为「✅ 已学」' };
+      showToast(map[t.status]);
+    }
+
+    function setTreeFilter(f) {
+      treeFilter = f;
+      renderTree();
+    }
+
+    function toggleCat(catId) {
+      if (treeFilter !== 'all') return;
+      state.collapsed[catId] = !state.collapsed[catId];
+      saveState();
+      renderTree();
+    }
+
+    function toggleNote(topicId) {
+      openNoteId = openNoteId === topicId ? null : topicId;
+      renderTree();
+    }
+
+    function saveNote(catId, topicId) {
+      const cat = state.categories.find(c => c.id === catId);
+      const t = cat && cat.topics.find(x => x.id === topicId);
+      const el = document.getElementById('note-' + topicId);
+      if (t && el) {
+        t.note = el.value.trim();
+        openNoteId = null;
+        saveState();
+        renderTree();
+        showToast('备注已保存');
+      }
+    }
+
+    function deleteTopic(catId, topicId) {
+      if (!confirm('确定删除这个知识点吗？')) return;
+      const cat = state.categories.find(c => c.id === catId);
+      if (cat) {
+        cat.topics = cat.topics.filter(x => x.id !== topicId);
+        saveState();
+        render();
+        showToast('已删除');
+      }
+    }
+
+    // Modals
+    function openModal(html) {
+      document.getElementById('modalContent').innerHTML = html;
+      document.getElementById('modalMask').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('modalMask').classList.remove('open');
+    }
+    document.getElementById('modalMask').addEventListener('click', (e) => {
+      if (e.target.id === 'modalMask') closeModal();
+    });
+
+    function openAddHabitModal() {
+      openModal(`
+        <h3>新增长期打卡项</h3>
+        <div class="field">
+          <label>练习名称</label>
+          <input id="mHabitName" placeholder="例如：看雪/BUUCTF 逆向 1 题" />
+        </div>
+        <div class="field">
+          <label>每日目标说明（选填）</label>
+          <input id="mHabitDesc" placeholder="例如：独立分析 ≥45 分钟" />
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="closeModal()">取消</button>
+          <button class="btn btn-primary" onclick="confirmAddHabit()">添加</button>
+        </div>
+      `);
+    }
+
+    function confirmAddHabit() {
+      const name = document.getElementById('mHabitName').value.trim();
+      const desc = document.getElementById('mHabitDesc').value.trim();
+      if (!name) return showToast('请输入名称');
+      state.habits.push({ id: 'h_' + Date.now(), name, desc });
+      saveState();
+      closeModal();
+      render();
+      showToast('已添加长期打卡项');
+    }
+
+    function openEditHabitModal(id) {
+      const h = state.habits.find(x => x.id === id);
+      if (!h) return;
+      openModal(`
+        <h3>编辑打卡项</h3>
+        <div class="field">
+          <label>练习名称</label>
+          <input id="mEditName" value="${escapeAttr(h.name)}" />
+        </div>
+        <div class="field">
+          <label>每日目标说明</label>
+          <input id="mEditDesc" value="${escapeAttr(h.desc || '')}" />
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-danger" onclick="deleteHabit('${id}')">删除</button>
+          <button class="btn btn-primary" onclick="confirmEditHabit('${id}')">保存</button>
+        </div>
+      `);
+    }
+
+    function confirmEditHabit(id) {
+      const h = state.habits.find(x => x.id === id);
+      const name = document.getElementById('mEditName').value.trim();
+      if (!h || !name) return;
+      h.name = name;
+      h.desc = document.getElementById('mEditDesc').value.trim();
+      saveState();
+      closeModal();
+      render();
+      showToast('已更新');
+    }
+
+    function deleteHabit(id) {
+      if (!confirm('确定删除这个长期打卡项吗？')) return;
+      state.habits = state.habits.filter(x => x.id !== id);
+      saveState();
+      closeModal();
+      render();
+      showToast('已删除');
+    }
+
+    function openAddTopicModal(catId) {
+      openModal(`
+        <h3>添加自定义知识点</h3>
+        <div class="field">
+          <label>知识点名称</label>
+          <input id="mTopicName" placeholder="例如：手写反调试检测 Demo" />
+        </div>
+        <div class="field">
+          <label>标签 / 章节备注（选填）</label>
+          <input id="mTopicTag" placeholder="例如：教材第7章" />
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="closeModal()">取消</button>
+          <button class="btn btn-primary" onclick="confirmAddTopic('${catId}')">添加</button>
+        </div>
+      `);
+    }
+
+    function confirmAddTopic(catId) {
+      const cat = state.categories.find(c => c.id === catId);
+      const name = document.getElementById('mTopicName').value.trim();
+      const tag = document.getElementById('mTopicTag').value.trim();
+      if (!cat || !name) return showToast('请输入知识点名称');
+      cat.topics.push({ id: 't_' + Date.now(), name, tag: tag || '自定义', status: 'todo', note: '' });
+      saveState();
+      closeModal();
+      render();
+      showToast('已添加知识点');
+    }
+
+    // Export / Import / Reset
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `gamesec-backup-${fmtDate(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('备份已导出');
+    }
+
+    function triggerImport() {
+      document.getElementById('importInput').click();
+    }
+
+    document.getElementById('importInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (!Array.isArray(imported.habits) || !Array.isArray(imported.categories)) {
+            throw new Error('bad format');
+          }
+          state = imported;
+          saveState();
+          render();
+          showToast('备份恢复成功！');
+        } catch (err) {
+          showToast('备份文件格式不正确');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    function resetAll() {
+      if (!confirm('确定重置为默认路线图并清空所有打卡记录吗？建议先导出备份！')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      render();
+      showToast('已重置为默认课程表');
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+    }
+    function escapeAttr(s) {
+      return escapeHtml(s);
+    }
+
+    // Navigation & Date events
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById('prevDay').addEventListener('click', () => {
+      selectedDate = addDays(selectedDate, -1);
+      render();
+    });
+    document.getElementById('nextDay').addEventListener('click', () => {
+      const todayStr = fmtDate(new Date());
+      if (selectedDate < todayStr) {
+        selectedDate = addDays(selectedDate, 1);
+        render();
+      }
+    });
+
+    // Register Service Worker for Android PWA offline install
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    render();
+  </script>
+</body>
+</html>
