@@ -453,15 +453,17 @@
 
     /* Focus mini chips on Home */
     .focus-chip {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
+      padding: 12px 13px;
       background: var(--surface-2);
       border-left: 3px solid var(--doing);
-      border-radius: 10px;
-      margin-bottom: 8px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+    .focus-chip-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
     }
     .focus-chip-title {
       font-size: 13.5px;
@@ -470,6 +472,33 @@
     .focus-chip-cat {
       font-size: 11px;
       color: var(--text-dim);
+      margin-top: 2px;
+    }
+    .task-guide {
+      margin-top: 9px;
+      padding: 9px 10px;
+      background: rgba(11, 17, 32, 0.58);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      border-radius: 10px;
+      font-size: 12.2px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+    .task-guide-line {
+      margin-bottom: 5px;
+    }
+    .task-guide-line:last-child {
+      margin-bottom: 0;
+    }
+    .tg-lbl {
+      font-weight: 700;
+      color: var(--primary);
+      margin-right: 4px;
+    }
+    .tg-lbl-ok {
+      font-weight: 700;
+      color: var(--done);
+      margin-right: 4px;
     }
 
     /* Overview Stats Grid */
@@ -663,7 +692,7 @@
     <div class="header">
       <div>
         <div class="header-title">🛡️ GameSec 打卡</div>
-        <div class="header-sub" id="headerSub">PC 游戏安全 / 逆向成长看板 · v2.1</div>
+        <div class="header-sub" id="headerSub">PC 游戏安全 / 逆向成长看板 · v2.2</div>
       </div>
       <div class="date-switcher" id="dateSwitcher">
         <button class="icon-btn" id="prevDay" title="前一天">‹</button>
@@ -709,14 +738,14 @@
   <input type="file" id="importInput" accept="application/json" style="display:none;" />
 
   <script>
-    const STORAGE_KEY = 'gamesec_tracker_state_v2_1';
-    const LEGACY_STORAGE_KEY = 'gamesec_tracker_state_v2';
+    const STORAGE_KEY = 'gamesec_tracker_state_v2_2';
+    const PREV_STORAGE_KEYS = ['gamesec_tracker_state_v2_1', 'gamesec_tracker_state_v2'];
 
     const DEFAULT_HABITS = [
-      { id: 'h1', name: '无 AI 独立手写 C/C++ 代码', desc: '亲手编码与调试器单步排查 ≥45 分钟（仅查 MSDN/文档）' },
-      { id: 'h2', name: '基础数据结构与算法 1–2 题', desc: 'C++ 独立敲通核心高频题（守住笔试与一面手撕线）' },
-      { id: 'h3', name: '逆向分析 / 专著实操与笔记', desc: 'IDA+x64dbg 实操、专著跟练或样本/赛题复盘 ≥60 分钟' },
-      { id: 'h5', name: '校内必修课与保研 GPA 维护', desc: '稳住数据库(SQL) / 计安 / 入侵检测绩点（保研底线）' }
+      { id: 'h1', name: '无 AI 独立手写 C/C++ 实验', desc: '按 gamesec-labs 实验书亲手编码与单步调试 ≥45 分钟' },
+      { id: 'h2', name: '算法题单手敲 1–2 题', desc: '按 algo/README.md 48 题清单顺序无 AI 独立跑通' },
+      { id: 'h3', name: '逆向实操 / 专著跟练与笔记', desc: 'IDA+x64dbg 观察反汇编、专著查读或写 notes/ 复盘 ≥60 分钟' },
+      { id: 'h5', name: '校内必修课与保研 GPA 维护', desc: '期末备考 / 数据库(SQL) / 计安 / 入侵检测（保研底线）' }
     ];
 
     const DEFAULT_CATEGORIES = [
@@ -726,38 +755,182 @@
         name: '1. C/C++ 编译链接、底层内存与算法',
         phase: '阶段一 (12月下旬–1月)',
         topics: [
-          { id: 't1_1', name: '编译与链接全链路：动静态链接、符号/Name Mangling、CRT 启动与 Debug/Release(-O2) 反汇编差异', tag: '编译链接核心', status: 'doing', note: '' },
-          { id: 't1_2', name: '数据表示与指针体系：大小端、位运算与有符号/无符号扩展、结构体对齐、多级指针与函数指针', tag: '内存底座', status: 'doing', note: '' },
-          { id: 't1_3', name: '动态内存与安全缺陷：栈/堆/全局区布局、RAII/智能指针、缓冲区越界与悬垂指针(UAF)成因', tag: '内存安全', status: 'todo', note: '' },
-          { id: 't1_4', name: 'C++ 对象与标准库内存模型：this 指针、继承与虚表(vptr/vtable)、STL(string/vector)反汇编特征', tag: '逆向必考', status: 'todo', note: '' },
-          { id: 't1_5', name: '基础算法止血线：排序/二分/链表/栈队列/哈希/二叉树遍历（精选 45–50 题无 AI 手撕）', tag: '笔面试必过', status: 'todo', note: '' }
+          {
+            id: 't1_1',
+            name: '编译与链接全链路：动静态链接、符号/Name Mangling、CRT 启动与 Debug/Release(-O2) 反汇编差异',
+            tag: 'Lab 01-A · 编译链接核心',
+            status: 'doing',
+            res: 'Cherno C++ (How C++ Works / Compiler / Linker)；gamesec-labs/labs/01-cpp-memory',
+            task: '【Lab 01-A】分文件写重载函数与 extern "C"，故意制造 LNK2019 观察修饰后符号名；写带循环异或函数分别编译 Debug(/Od) 与 Release(/O2) 拖入 IDA 对比 F5 伪代码及 mainCRTStartup 调用链。',
+            check: '能区分 C2065 与 LNK2019；能在无符号 Release 程序中从 CRT 入口定位 main 并解释函数内联现象。',
+            note: ''
+          },
+          {
+            id: 't1_2',
+            name: '数据表示与指针体系：大小端、位运算与有符号/无符号扩展、结构体对齐、多级指针与函数指针',
+            tag: 'Lab 01-B · 内存底座',
+            status: 'doing',
+            res: 'Cherno C++ (Pointers / References)；《C++ Primer》指针章节',
+            task: '【Lab 01-B】观察有符号/无符号扩展生成的 movsx vs movzx；手算乱序结构体 sizeof 与偏移并在 VS「内存 1」窗口核对小端序与 Padding；手写三级指针偏移解引用链与函数指针回调替换。',
+            check: '看汇编能区分有符号/无符号变量；彻底搞清 uintptr_t+4 与 int*+4 的字节跨度差异。',
+            note: ''
+          },
+          {
+            id: 't1_3',
+            name: '动态内存与安全缺陷：栈/堆/全局区布局、RAII/智能指针、缓冲区越界与悬垂指针(UAF)成因',
+            tag: 'Lab 01-C · 内存安全',
+            status: 'todo',
+            res: 'Cherno C++ (Stack vs Heap / Smart Pointers)',
+            task: '【Lab 01-C】打印全局/常量/栈/堆变量地址画内存分布图；亲手复现最小化 Use-After-Free（delete 对象后原地分配同大小伪造块再通过悬垂指针调用）；手写 RAII 包装类管理资源。',
+            check: '能清晰辨析空指针、野指针、悬垂指针及 UAF 劫持控制流原理。',
+            note: ''
+          },
+          {
+            id: 't1_4',
+            name: 'C++ 对象与标准库内存模型：this 指针、继承与虚表(vptr/vtable)、STL(string/vector)反汇编特征',
+            tag: 'Lab 01-D · 逆向必考',
+            status: 'todo',
+            res: 'Cherno C++ (Classes / Virtual Functions)；gamesec-labs/labs/01-cpp-memory',
+            task: '【Lab 01-D】写多态基类 Entity 与派生类，在 VS 内存窗口顺着对象首 8 字节 vptr 找到 vtable 函数地址表并手动用函数指针调用；观察 length<16 与 >=16 的 std::string SSO 内存差异及 std::vector 三指针布局。',
+            check: '看到 IDA 里的 (*(**(_QWORD**)p + 0x10))(p) 能秒答对应 C++ 虚函数调用与槽位序号。',
+            note: ''
+          },
+          {
+            id: 't1_5',
+            name: '基础算法止血线：排序/二分/链表/栈队列/哈希/二叉树遍历（精选 48 题无 AI 手撕）',
+            tag: 'algo/README.md · 笔面试必过',
+            status: 'todo',
+            res: 'gamesec-labs/algo/README.md（已列出精确 LeetCode 48 道题号与分周顺序）',
+            task: '按题单从 704(二分)、27(移除元素)、206(反转链表)、3(最长无重复子串)、146(LRU)、912(手写快排/归并)、102(层序遍历) 逐题用 C++ 盲敲跑通。',
+            check: '随机抽二分、反转链表、手写快排、二叉树 BFS、LRU 能在空白文件中 15 分钟内一次写对。',
+            note: ''
+          }
         ]
       },
       {
         id: 'c2',
         icon: '⚙️',
         name: '2. 操作系统与 Windows 底层机制',
-        phase: '阶段一 (12月下旬–1月)',
+        phase: '阶段一 (1月中旬–1月底)',
         topics: [
-          { id: 't2_1', name: '虚拟内存管理：虚拟地址空间、页表分页(PTE)与页属性(VirtualAlloc/Protect/Query)', tag: 'OS核心', status: 'todo', note: '' },
-          { id: 't2_2', name: '并发同步与 IPC：临界区/互斥量/信号量/原子操作、死锁排查与共享内存/命名管道通信', tag: '面试高频', status: 'todo', note: '' },
-          { id: 't2_3', name: 'Windows 进程核心结构：TEB/PEB、PEB_LDR_DATA 模块三链表、内核对象/句柄与 Syscall 调用链', tag: 'Win底层核心', status: 'todo', note: '' },
-          { id: 't2_4', name: 'Windows 异常分发机制：KiUserExceptionDispatcher、VEH 与 SEH 分发流程', tag: '攻防基石', status: 'todo', note: '' },
-          { id: 't2_5', name: 'Win32 系统编程实操：进程/线程/模块枚举、动态加载与跨进程内存读写 API', tag: '《Windows核心编程》', status: 'todo', note: '' }
+          {
+            id: 't2_1',
+            name: '虚拟内存管理：虚拟地址空间、页表分页(PTE)与页属性(VirtualAlloc/Protect/Query)',
+            tag: 'Lab 02-A · OS核心',
+            status: 'todo',
+            res: '《Windows核心编程》第 13–15 章；MSDN VirtualAlloc / VirtualProtect / VirtualQueryEx',
+            task: '【Lab 02-A】VirtualAlloc 申请 RW 内存写入机器码，先直接调用观察 DEP 0xC0000005 异常，再 VirtualProtect 改 RX 成功执行；写 VirtualQueryEx 遍历器统计进程所有 MEM_IMAGE 与可执行 MEM_PRIVATE 页。',
+            check: '懂 MEM_RESERVE vs MEM_COMMIT 及修改系统 DLL 触发的 Copy-on-Write 隔离原理。',
+            note: ''
+          },
+          {
+            id: 't2_2',
+            name: '并发同步与 IPC：临界区/互斥量/信号量/原子操作、死锁排查与共享内存/命名管道通信',
+            tag: 'Lab 02-B · 面试高频',
+            status: 'todo',
+            res: '《Windows核心编程》第 7–9 章、第 17 章(内存映射文件)',
+            task: '【Lab 02-B】4 线程并发累加对比无锁、CRITICAL_SECTION、Interlocked 与 Mutex；故意写双锁死锁并用 VS 线程+调用栈窗口定位；用 CreateFileMapping 共享内存写双进程通信 Demo。',
+            check: '能讲清临界区(用户态快速锁)与 Mutex(内核对象可跨进程)区别及死锁排查步骤。',
+            note: ''
+          },
+          {
+            id: 't2_3',
+            name: 'Windows 进程核心结构：TEB/PEB、PEB_LDR_DATA 模块三链表、内核对象/句柄与 Syscall 调用链',
+            tag: 'Lab 02-C · Win底层核心',
+            status: 'todo',
+            res: '《Windows核心编程》第 3–4 章；Vergilius Project (PEB/LDR 结构定义)',
+            task: '【Lab 02-C】禁用快照 API，用 __readgsqword(0x60) 拿 PEB，结合 CONTAINING_RECORD 宏手写遍历 InLoadOrderModuleList 打印所有加载 DLL 基址与路径；在 x64dbg 单步跟进 OpenProcess 直至 ntdll syscall 指令。',
+            check: '熟记 x86(fs:30h)/x64(gs:60h) 取 PEB 方式及 Win32 API -> ntdll -> syscall 调用链。',
+            note: ''
+          },
+          {
+            id: 't2_4',
+            name: 'Windows 异常分发机制：KiUserExceptionDispatcher、VEH 与 SEH 分发流程',
+            tag: 'Lab 02-D · 攻防基石',
+            status: 'todo',
+            res: '《Windows核心编程》第 23–25 章；MSDN AddVectoredExceptionHandler',
+            task: '【Lab 02-D】实操 __try/__except；注册 VEH 处理器拦截故意触发的断点/访问异常，在回调中读取并修改 ContextRecord->Rip 跳过异常指令使程序继续正常运行。',
+            check: '能按精确顺序说出调试器、VEH、SEH、UEF 的异常接管优先级。',
+            note: ''
+          },
+          {
+            id: 't2_5',
+            name: 'Win32 系统编程实操：进程/线程/模块枚举、动态加载与跨进程内存读写 API',
+            tag: 'Lab 02-E · 综合实操',
+            status: 'todo',
+            res: '《Windows核心编程》第 4、19–20 章；MSDN Toolhelp32 / ReadProcessMemory',
+            task: '【Lab 02-E】自写靶标 dummy_game.exe + 150 行命令行内存扫描修改器 mini_scanner.exe（实现类似 CE 的首次数值扫描、扣血后二次筛选及 WriteProcessMemory 改血量）。',
+            check: '独立跑通 mini_scanner，所有句柄用 RAII 规范释放无泄漏。',
+            note: ''
+          }
         ]
       },
       {
         id: 'c3',
         icon: '🔍',
         name: '3. 二进制逆向基础、脱壳与反调试',
-        phase: '阶段二 (2月)',
+        phase: '阶段二 (2月 · 寒假下半)',
         topics: [
-          { id: 't3_1', name: 'x86/x64 汇编核心：寄存器/标志位、栈帧平衡、主流调用约定与控制流反汇编还原', tag: '汇编底座', status: 'todo', note: '' },
-          { id: 't3_2', name: 'PE 文件格式深度解析（节表/IAT/EAT/重定位/TLS 回调）+ 手写 C++ PE 解析器', tag: '交付项目', status: 'todo', note: '' },
-          { id: 't3_3', name: 'IDA Pro 静态分析实战：交叉引用(Xrefs)、C 结构体/虚表导入还原与 F5 伪代码修正', tag: '静态分析', status: 'todo', note: '' },
-          { id: 't3_4', name: 'x64dbg 动态调试技术：软件/硬件(DR0-3)/内存断点、条件断点、栈回溯与 Patch', tag: '动态调试', status: 'todo', note: '' },
-          { id: 't3_5', name: '反调试与加壳脱壳原理：常见反调试绕过、花指令/SMC、手动脱壳(找 OEP / Dump / IAT 修复)', tag: '《加密与解密》补强', status: 'todo', note: '' },
-          { id: 't3_6', name: '逆向刷题里程碑：独立完成 25–30 道逆向题并沉淀 WP（常见编码/流密码/分组密码特征识别）', tag: '实战里程', status: 'todo', note: '' }
+          {
+            id: 't3_1',
+            name: 'x86/x64 汇编核心：寄存器/标志位、栈帧平衡、主流调用约定与控制流反汇编还原',
+            tag: 'Lab 03-A · 汇编底座',
+            status: 'todo',
+            res: '周守辰教材第 2–3 章；《加密与解密》汇编基础章节',
+            task: '【Lab 03-A】自写多分支 switch(跳转表)与循环程序，分别编译 x86(__cdecl/__stdcall/__thiscall) 与 x64 版，在 IDA 禁用 F5 纯看汇编图还原逻辑与栈平衡。',
+            check: '不按 F5 能盲读 40 行 x64 汇编块，熟知 Windows x64 前四参寄存器(RCX/RDX/R8/R9)与 0x20 Shadow Space。',
+            note: ''
+          },
+          {
+            id: 't3_2',
+            name: 'PE 文件格式深度解析（节表/IAT/EAT/重定位/TLS 回调）+ 手写 C++ PE 解析器',
+            tag: 'Lab 03-B · GitHub交付项目#1',
+            status: 'todo',
+            res: '《加密与解密》PE 文件格式章；<winnt.h> 结构体定义',
+            task: '【Lab 03-B】不靠 AI 独立编写 250+ 行命令行工具 pe_dump.exe：实现 RvaToFoa 换算，解析输出 PE32/PE32+ 头、节表、导入表(INT/IAT)、导出表(EAT)、重定位表与 TLS 回调地址，推送 GitHub。',
+            check: '能手推 RVA 转 FOA 公式，讲清加载前后 INT 与 IAT 的变化及 TLS 回调早于 main 执行的特性。',
+            note: ''
+          },
+          {
+            id: 't3_3',
+            name: 'IDA Pro 静态分析实战：交叉引用(Xrefs)、C 结构体/虚表导入还原与 F5 伪代码修正',
+            tag: 'Lab 03-C1 · 静态分析',
+            status: 'todo',
+            res: '周守辰教材第 4 章',
+            task: '【Lab 03-C】在无符号 Release 程序中使用 IDA Local Types 新建 C 结构体与虚表结构，配合快捷键 Y/N/T 将满屏指针偏移 *(DWORD*)(a1+24) 还原为可读结构体字段访问。',
+            check: '熟练运用字符串/API 交叉引用定位核心函数并完成结构体类型重构。',
+            note: ''
+          },
+          {
+            id: 't3_4',
+            name: 'x64dbg 动态调试技术：软件/硬件(DR0-3)/内存断点、条件断点、栈回溯与 Patch',
+            tag: 'Lab 03-C2 · 动态调试',
+            status: 'todo',
+            res: '周守辰教材第 6 章',
+            task: '【Lab 03-C】实操对比 F2 软件断点(0xCC)、硬件执行/读写断点(DR0-3)、内存页断点与条件日志断点；完成指令修改并导出 Patch 程序。',
+            check: '能答出当游戏开启 .text CRC 校验时为何 F2 断点会被封号、改用什么断点及反作弊如何检测 DR0-7。',
+            note: ''
+          },
+          {
+            id: 't3_5',
+            name: '反调试与加壳脱壳原理：常见反调试绕过、花指令/SMC、手动脱壳(找 OEP / Dump / IAT 修复)',
+            tag: 'Lab 03-D · 《加密与解密》补强',
+            status: 'todo',
+            res: '周守辰教材第 7 章 + 《加密与解密》反调试与脱壳章节',
+            task: '【Lab 03-D】自写包含 PEB/ProcessDebugPort/RDTSC/DR 寄存器 5 种反调试的小程序并在无插件 x64dbg 中手动绕过；给 pe_dump.exe 加 UPX 壳，禁用 upx -d，用 ESP 定律手动找 OEP + Scylla Dump 并修复 IAT 使其正常运行。',
+            check: '理解为何内存直接 Dump 无法直接运行，掌握找 OEP 与 IAT 重建核心流程。',
+            note: ''
+          },
+          {
+            id: 't3_6',
+            name: '逆向刷题里程碑：独立完成 25–30 道逆向题并沉淀 WP（常见编码/流密码/分组密码特征识别）',
+            tag: 'Lab 03-E · 实战里程',
+            status: 'todo',
+            res: 'NSSCTF / BUUCTF Reverse 入门至中等题库 + 教材课后题',
+            task: '【Lab 03-E】严禁把伪代码丢给 AI，独立解出 25+ 题并整理特征速查笔记（变表 Base64、RC4 双 256 循环、TEA 0x9E3779B9、AES S-Box、SMC 动态解密、基础 Python/Z3 解密脚本）。',
+            check: '累计产出 ≥25 道独立解出记录与 notes/ 加密特征识别笔记。',
+            note: ''
+          }
         ]
       },
       {
@@ -766,11 +939,56 @@
         name: '4. PC 游戏外挂原理、注入/Hook 与渲染对抗',
         phase: '阶段二 (3月)',
         topics: [
-          { id: 't4_1', name: '游戏内存检索与实体结构逆向：CE + IDA 联动定位多级指针静态基址与角色/实体数组', tag: '内存逆向', status: 'todo', note: '' },
-          { id: 't4_2', name: '模块注入技术演进：远程线程/APC 注入手写实操，理解手工映射(Manual Map 无模块落地)原理', tag: '注入技术', status: 'todo', note: '' },
-          { id: 't4_3', name: '执行流劫持(Hook)体系：手写 IAT / Inline(含跳板) / VMT 虚表 Hook，理解 VEH+硬件断点无痕 Hook', tag: 'Hook核心', status: 'todo', note: '' },
-          { id: 't4_4', name: '3D 投影与图形渲染劫持：ViewMatrix(WorldToScreen)、外部透明置顶 Overlay vs 内部 DXGI/D3D11 Present 虚表内绘', tag: '渲染对抗', status: 'todo', note: '' },
-          { id: 't4_5', name: '单机靶场全流程手敲实操：基于入门书靶场(扫雷/PvZ/CS1.6)或开源 FPS 独立实现外部读写与内部 Hook 工具', tag: '工程实操', status: 'todo', note: '' }
+          {
+            id: 't4_1',
+            name: '游戏内存检索与实体结构逆向：CE + IDA 联动定位多级指针静态基址与角色/实体数组',
+            tag: 'Lab 04-A · 内存逆向',
+            status: 'todo',
+            res: '周守辰教材第 11 章；离线单机靶场（CS 1.6 单机版 或 AssaultCube）',
+            task: '【Lab 04-A】用 CE 查找访问/写入指令逐级回溯找到静态模块基址+多级偏移（重启 3 次仍有效），联动 IDA / ReClass.NET 还原本地玩家结构体与敌人 EntityList 指针数组。',
+            check: '能独立从零定位任意离线单机 FPS 的 Player 基址与 EntityList 遍历偏移。',
+            note: ''
+          },
+          {
+            id: 't4_2',
+            name: '模块注入技术演进：远程线程/APC 注入手写实操，理解手工映射(Manual Map 无模块落地)原理',
+            tag: 'Lab 04-B · 注入技术',
+            status: 'todo',
+            res: '《Windows核心编程》第 22 章；gamesec-labs/labs/04-cheat-hook-render',
+            task: '【Lab 04-B】手写远程线程 DLL 注入器并用 Lab 02-C 的 PEB 遍历器观察模块暴露；拆解并梳理 Manual Map 手工映射（分配私有内存、拷节区、Shellcode 修重定位与 IAT、调入口、抹 PE 头）五步流程。',
+            check: '能解释 DllMain Loader Lock 死锁禁忌，并完整讲清 Manual Map 如何躲过 PEB 模块枚举。',
+            note: ''
+          },
+          {
+            id: 't4_3',
+            name: '执行流劫持(Hook)体系：手写 IAT / Inline(含跳板) / VMT 虚表 Hook，理解 VEH+硬件断点无痕 Hook',
+            tag: 'Lab 04-C · Hook核心',
+            status: 'todo',
+            res: '周守辰教材第 9 章；开源库 MinHook 源码精读',
+            task: '【Lab 04-C】先不调第三方库，亲手写通 IAT Hook、带 Trampoline 跳板的 Inline Hook、Shadow VMT 虚表 Hook 及 VEH+DR0 硬件断点无痕 Hook；再精读 MinHook 源码理解指令边界拆分与 RIP 相对寻址修正。',
+            check: '在 notes/ 产出四大 Hook 修改位置、优缺点及反作弊检测方式完整对比表。',
+            note: ''
+          },
+          {
+            id: 't4_4',
+            name: '3D 投影与图形渲染劫持：ViewMatrix(WorldToScreen)、外部透明置顶 Overlay vs 内部 DXGI/D3D11 Present 虚表内绘',
+            tag: 'Lab 04-D · 渲染对抗',
+            status: 'todo',
+            res: '周守辰教材第 11 章透视数学部分；Dear ImGui DirectX11 示例',
+            task: '【Lab 04-D】手推 4x4 ViewProjection 矩阵实现 WorldToScreen（含 w<0.1 背后剔除）；分别在本地靶标实操 ① 外部透明置顶分层窗口 Overlay 与 ② Dummy SwapChain 获取虚表 Hook IDXGISwapChain::Present 挂载 ImGui 内绘。',
+            check: '能解释 Dummy SwapChain 动态拿 Present 地址的原理及外部 Overlay 窗口的扩展样式特征。',
+            note: ''
+          },
+          {
+            id: 't4_5',
+            name: '单机靶场全流程手敲实操：基于入门书靶场(扫雷/PvZ/CS1.6)或开源 FPS 独立实现外部读写与内部 Hook 工具',
+            tag: 'Lab 04-D/E · 工程实操',
+            status: 'todo',
+            res: '周守辰教材第 11 章（严禁用于任何联网商业游戏）',
+            task: '把前面学的基址读取、注入、Hook 与坐标转换串联起来，在离线单机靶场独立手敲一套干净的“外部信息读取 + 内部 Hook 验证组件”，留作模块 7 Mini-AC 的测试攻击集。',
+            check: '全程零复制粘贴现成外挂代码，自己能解释每一行指针偏移与线程同步细节。',
+            note: ''
+          }
         ]
       },
       {
@@ -779,10 +997,46 @@
         name: '5. 现代商业游戏引擎与软件保护',
         phase: '阶段三 (4月)',
         topics: [
-          { id: 't5_1', name: 'Unity 引擎逆向基础：Mono(dnSpy 反编译 IL) 与 IL2CPP(GameAssembly.dll + global-metadata.dat) 架构对比', tag: '上海大厂核心', status: 'todo', note: '' },
-          { id: 't5_2', name: 'Unity IL2CPP 实战与保护：Il2CppDumper 还原开源/自建游戏符号，理解商业 metadata 加密防 Dump 思路', tag: '引擎安全实战', status: 'todo', note: '' },
-          { id: 't5_3', name: 'Unreal Engine(UE4/UE5) 逆向架构：GWorld / GNames / GObjects 全局结构与 UObject 反射机制', tag: '主流端游引擎', status: 'todo', note: '' },
-          { id: 't5_4', name: '编译期混淆与虚拟机保护原理：OLLVM（控制流平坦化等）与 VMP（字节码解释器）核心思想与分析切入点', tag: '软件保护', status: 'todo', note: '' }
+          {
+            id: 't5_1',
+            name: 'Unity 引擎逆向基础：Mono(dnSpy 反编译 IL) 与 IL2CPP(GameAssembly.dll + global-metadata.dat) 架构对比',
+            tag: 'Lab 05-A · 上海大厂核心',
+            status: 'todo',
+            res: '周守辰教材第 8 章 Unity 节；Unity Editor 官方文档',
+            task: '【Lab 05-A】用 Unity 新建 30 行 C# 脚本小场景，分别以 Mono 和 IL2CPP 模式打包：用 dnSpy 秒反编译修改 Mono 版 Assembly-CSharp.dll，再把 IL2CPP 版 GameAssembly.dll 拖入 IDA 直观对比原生汇编形态。',
+            check: '能清晰讲出 Mono 与 IL2CPP 编译链路差异及 global-metadata.dat 存在的必要性。',
+            note: ''
+          },
+          {
+            id: 't5_2',
+            name: 'Unity IL2CPP 实战与保护：Il2CppDumper 还原开源/自建游戏符号，理解商业 metadata 加密防 Dump 思路',
+            tag: 'Lab 05-B · 米哈游高频考点',
+            status: 'todo',
+            res: '开源 Il2CppDumper 源码；看雪论坛 IL2CPP metadata 保护专栏',
+            task: '【Lab 05-B】用 Il2CppDumper 还原自建 IL2CPP 游戏符号并导入 IDA；用十六进制编辑器观察 global-metadata.dat 头部魔数 AF 1B B1 FA，撰写防自动 Dump 方案（加密文件 + LoadMetadataFile 懒解密/结构打乱防内存直抠）。',
+            check: '面试被问“商业 Unity 游戏如何保护 metadata、攻击者如何内存 Dump、防守方如何进一步对抗”能答到点上。',
+            note: ''
+          },
+          {
+            id: 't5_3',
+            name: 'Unreal Engine(UE4/UE5) 逆向架构：GWorld / GNames / GObjects 全局结构与 UObject 反射机制',
+            tag: 'Lab 05-C · 主流端游引擎',
+            status: 'todo',
+            res: '看雪论坛 UE4/UE5 逆向架构帖；Dumper-7 原理文档',
+            task: '【Lab 05-C】梳理 UE 三大全局结构 GNames(名称池)、GObjects(对象与反射类型总表)、GWorld(世界根指针到 Actors 链路)，在 notes/ 整理《Unity IL2CPP vs UE 逆向与保护对比表》。',
+            check: '懂外挂一键生成 UE SDK 依赖的 UObject 反射机制及商业 FPS 指针加密加固思路。',
+            note: ''
+          },
+          {
+            id: 't5_4',
+            name: '编译期混淆与虚拟机保护原理：OLLVM（控制流平坦化等）与 VMP（字节码解释器）核心思想与分析切入点',
+            tag: 'Lab 05-D · 软件保护核心',
+            status: 'todo',
+            res: '看雪软件保护区 OLLVM / VMP 原理帖；gamesec-labs/labs/05-engine-protection',
+            task: '【Lab 05-D】在 IDA CFG 中观察识别 OLLVM 控制流平坦化(while-switch 主分发器)、虚假控制流与指令替换；亲手用 80 行 C++ 写一个含 6 条自定义字节码指令的栈式玩具虚拟机(Toy VM)并拖进 IDA 观察原逻辑彻底隐藏的效果。',
+            check: '能流利区分加壳(Packer)、OLLVM 混淆与 VMP 虚拟化的保护层级、性能代价与逆向分析思路。',
+            note: ''
+          }
         ]
       },
       {
@@ -791,10 +1045,46 @@
         name: '6. 游戏网络同步架构与协议逆向',
         phase: '阶段三 (5月上旬)',
         topics: [
-          { id: 't6_1', name: '联机同步架构安全：帧同步(Lockstep 全图透视成因与视野裁剪) vs 状态同步(服务端权威与延迟补偿隐患)', tag: '面试高频母题', status: 'todo', note: '' },
-          { id: 't6_2', name: '游戏通信协议分析：TCP vs 可靠 UDP(KCP/ENet/QUIC)、自定义二进制封包头与 Protobuf 序列化特征', tag: '协议基础', status: 'todo', note: '' },
-          { id: 't6_3', name: '加密协议逆向定位实战：从底层 send/WSASend 调用栈回溯定位“加密前/反序列化处”的明文收发包分发函数', tag: '协议逆向核心', status: 'todo', note: '' },
-          { id: 't6_4', name: '协议层攻击面与防守：封包字段篡改、重放攻击(Seq/时间戳防御)、高频发包与服务端状态机/数值校验', tag: '联机防作弊', status: 'todo', note: '' }
+          {
+            id: 't6_1',
+            name: '联机同步架构安全：帧同步(Lockstep 全图透视成因与视野裁剪) vs 状态同步(服务端权威与延迟补偿隐患)',
+            tag: 'Lab 06-A · 面试必考母题',
+            status: 'todo',
+            res: 'gamesec-labs/labs/06-net-protocol/README.md',
+            task: '【Lab 06-A】独立推导并撰写对比笔记：① 为何帧同步(MOBA/RTS)本地必有全图状态导致透视难根除、改本地攻击力为何只会 Desync；② 状态同步(FPS)下客户端预测与延迟补偿为何引出回溯挂(Backtrack)与瞬移。',
+            check: '能不卡壳向面试官对比推演帧同步与状态同步各自的外挂软肋与架构缓解方案。',
+            note: ''
+          },
+          {
+            id: 't6_2',
+            name: '游戏通信协议分析：TCP vs 可靠 UDP(KCP/ENet/QUIC)、自定义二进制封包头与 Protobuf 序列化特征',
+            tag: 'Lab 06-B1 · 协议基础',
+            status: 'todo',
+            res: 'Protobuf Varint/Tag-WireType 编码规范；Winsock 编程基础',
+            task: '【Lab 06-B】自写 150 行本地 C++ 联机靶标 toy_game_server + client（含 Length+Opcode+Seq 包头、结构体/Protobuf 序列化及流加密层），用 Wireshark 抓回环流量观察密文特征。',
+            check: '讲清竞技网游为何弃原生 TCP 改用 KCP/可靠 UDP，以及二进制协议头粘包拆包与 Protobuf 特征。',
+            note: ''
+          },
+          {
+            id: 't6_3',
+            name: '加密协议逆向定位实战：从底层 send/WSASend 调用栈回溯定位“加密前/反序列化处”的明文收发包分发函数',
+            tag: 'Lab 06-B2 · 协议逆向杀招',
+            status: 'todo',
+            res: 'gamesec-labs/labs/06-net-protocol/README.md',
+            task: '【Lab 06-B/C】把自己的 client 编译为无符号 Release 版，用 x64dbg 在 ws2_32!send 下断 → 查 Call Stack 逐层回溯客户端领空 → 定位加密前的 SendGamePacket 明文分发函数并注入 Inline Hook 实时嗅探明文包。',
+            check: '掌握面对强加密网络流量时从系统收发 API 栈回溯定位明文序列化入口的标准实战 SOP。',
+            note: ''
+          },
+          {
+            id: 't6_4',
+            name: '协议层攻击面与防守：封包字段篡改、重放攻击(Seq/时间戳防御)、高频发包与服务端状态机/数值校验',
+            tag: 'Lab 06-C · 联机防作弊',
+            status: 'todo',
+            res: 'gamesec-labs/labs/06-net-protocol/README.md',
+            task: '【Lab 06-C】在本地靶标上用 Hook 篡改购买数量为负数(-10)及重放领奖包 10 次复现刷金币漏洞；随后切回 toy_game_server 补齐正负数上下界检查、单调递增 Seq 防重放与状态校验完成闭环修复。',
+            check: '能列举游戏业务协议服务端必做的 4 类核心校验（数值边界/防溢出、Seq 防重放、状态机前置校验、原子并发锁）。',
+            note: ''
+          }
         ]
       },
       {
@@ -803,11 +1093,56 @@
         name: '7. 反作弊防守工程、竞赛与内核进阶',
         phase: '阶段三–四 (4月–8月)',
         topics: [
-          { id: 't7_1', name: '赛事练兵：精读近 3 年腾讯游戏安全竞赛 PC 初赛 WP + 参加 4 月比赛并输出深度复盘博客', tag: '4月实战检验', status: 'todo', note: '' },
-          { id: 't7_2', name: '原创项目 Mini-AC（基础防线）：PEB 模块白名单校验、.text 完整性校验(抓 Inline Hook/Patch)、IAT/虚表校验与反调试', tag: '5月核心产出', status: 'todo', note: '' },
-          { id: 't7_3', name: 'Mini-AC 进阶防追问模块：VirtualQuery 扫描异常私有可执行内存(抓 Manual Map)、栈回溯与透明 Overlay 窗口检测 + Direct Syscall 认知', tag: '面试加分护城河', status: 'todo', note: '' },
-          { id: 't7_4', name: '求职交付：整理 GitHub 架构图与攻防演示、沉淀原创技术博客、6 月开启暑期实习阶梯投递', tag: '6月求职节点', status: 'todo', note: '' },
-          { id: 't7_5', name: '（7–8月分流与内核入门）VMware + WinDbg 双机调试与驱动回调(ObRegisterCallbacks)入门 & 上海 985 实战派专硕预推免', tag: '暑期分岔口', status: 'todo', note: '' }
+          {
+            id: 't7_1',
+            name: '赛事练兵：精读近 3 年腾讯游戏安全竞赛 PC 初赛 WP + 参加 4 月比赛并输出深度复盘博客',
+            tag: 'Lab 07-A · 4月实战检验',
+            status: 'todo',
+            res: '看雪论坛历届「腾讯游戏安全技术竞赛」PC 客户端初赛真题与官方/优秀 WP',
+            task: '【Lab 07-A】3 月下旬精读并复现近 3 年初赛真题；4 月正式独立参赛，赛后一周内在个人博客与 notes/ 产出万字级图文技术复盘长文（5 月投实习重要背书）。',
+            check: '完成正式参赛并发布高质量原创赛题复盘文章。',
+            note: ''
+          },
+          {
+            id: 't7_2',
+            name: '原创项目 Mini-AC（基础防线）：PEB 模块白名单校验、.text 完整性校验(抓 Inline Hook/Patch)、IAT/虚表校验与反调试',
+            tag: 'Lab 07-B1 · 5月简历王牌',
+            status: 'todo',
+            res: 'gamesec-labs/labs/07-mini-ac-kernel/README.md 完整工程规格书',
+            task: '【Lab 07-B】搭建 TargetGame + MockCheats + MiniAC_Core 三合一攻防仓库，实现 PEB 三链表白名单/断链检测、关键函数与 .text 段定时哈希校验、IAT 与 vtable 函数指针区间校验、多维反调试与 DR0-3 硬件断点审计。',
+            check: '基础 4 大防线可稳定检出模块 4 编写的常规注入、Inline/IAT/VMT Hook 与硬件断点 Hook。',
+            note: ''
+          },
+          {
+            id: 't7_3',
+            name: 'Mini-AC 进阶防追问模块：VirtualQuery 扫描异常私有可执行内存(抓 Manual Map)、栈回溯与透明 Overlay 窗口检测 + Direct Syscall 认知',
+            tag: 'Lab 07-B2 · 面试加分护城河',
+            status: 'todo',
+            res: 'gamesec-labs/labs/07-mini-ac-kernel/README.md',
+            task: '【Lab 07-B】为 Mini-AC 加上两大高阶杀招：① VirtualQuery 全空间扫描无合法模块归属的 MEM_PRIVATE 可执行页 + 线程调用栈返回地址落点校验（抓 Manual Map）；② EnumWindows 检测紧贴游戏窗体的 TOPMOST|LAYERED|TRANSPARENT 覆盖窗口；在 README 写清 Ring 3 局限性(Direct Syscall / 内核外挂)。',
+            check: '面试官深挖“外挂不用 LoadLibrary 怎么抓 / 不改函数头怎么抓 / Ring 3 极限在哪”能对答如流。',
+            note: ''
+          },
+          {
+            id: 't7_4',
+            name: '求职交付：整理 GitHub 架构图与攻防演示、沉淀原创技术博客、6 月开启暑期实习阶梯投递',
+            tag: '6月求职节点',
+            status: 'todo',
+            res: '个人 GitHub 仓库（pe_dump + Mini-AC）+ 6~8 篇原创技术长文',
+            task: '为 Mini-AC 录制攻防检测演示 GIF 与架构图，打磨技术简历；5 月底先投中小厂热身练手，6 月主攻米哈游、腾讯上海/深圳、网易等游戏安全实习岗位。',
+            check: '简历具备 2 个硬核自写 C++ 安全项目 + 竞赛复盘 + 原创博客链接，完成阶梯投递。',
+            note: ''
+          },
+          {
+            id: 't7_5',
+            name: '（7–8月分流与内核入门）VMware + WinDbg 双机调试与驱动回调(ObRegisterCallbacks)入门 & 上海 985 实战派专硕预推免',
+            tag: 'Lab 07-C · 暑期分岔口',
+            status: 'todo',
+            res: 'gamesec-labs/labs/07-mini-ac-kernel；WDK 官方文档',
+            task: '【Lab 07-C】拿到满意大厂实习则全力冲转正；同步筛选上交/复旦/同济/华师大等系统安全与二进制实战派专硕导师，并在 VMware 虚拟机搭通 WinDbg 双机内核调试，手写含 PsSetCreateProcessNotifyRoutineEx 与 ObRegisterCallbacks(剥离 OpenProcess 读写句柄权限)的入门驱动。',
+            check: '手握大厂实习转正或上海名校实战派专硕预推免筹码，完成第一支内核保护驱动实验。',
+            note: ''
+          }
         ]
       }
     ];
@@ -843,18 +1178,33 @@
         }
       } catch (e) {}
       let migratedLogs = {};
-      try {
-        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
-        if (legacyRaw) {
-          const legacy = JSON.parse(legacyRaw);
-          if (legacy && legacy.logs && typeof legacy.logs === 'object') {
-            migratedLogs = legacy.logs;
+      const prevTopicMap = {};
+      for (const key of PREV_STORAGE_KEYS) {
+        try {
+          const legacyRaw = localStorage.getItem(key);
+          if (legacyRaw) {
+            const legacy = JSON.parse(legacyRaw);
+            if (legacy && legacy.logs && typeof legacy.logs === 'object' && !Object.keys(migratedLogs).length) {
+              migratedLogs = legacy.logs;
+            }
+            if (legacy && Array.isArray(legacy.categories) && !Object.keys(prevTopicMap).length) {
+              legacy.categories.forEach(c => (c.topics || []).forEach(t => {
+                prevTopicMap[t.id] = { status: t.status, note: t.note };
+              }));
+            }
           }
+        } catch (e) {}
+      }
+      const categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+      categories.forEach(c => c.topics.forEach(t => {
+        if (prevTopicMap[t.id]) {
+          if (prevTopicMap[t.id].status) t.status = prevTopicMap[t.id].status;
+          if (prevTopicMap[t.id].note) t.note = prevTopicMap[t.id].note;
         }
-      } catch (e) {}
+      }));
       const fresh = {
         habits: JSON.parse(JSON.stringify(DEFAULT_HABITS)),
-        categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+        categories,
         logs: migratedLogs, // { 'YYYY-MM-DD': { habitId: true } }
         collapsed: {}
       };
@@ -862,6 +1212,17 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
       } catch (e) {}
       return fresh;
+    }
+
+    function renderGuideHtml(t) {
+      if (!t.res && !t.task && !t.check) return '';
+      return `
+        <div class="task-guide">
+          ${t.res ? `<div class="task-guide-line"><span class="tg-lbl">📚 看什么：</span>${escapeHtml(t.res)}</div>` : ''}
+          ${t.task ? `<div class="task-guide-line"><span class="tg-lbl">🛠️ 做什么：</span>${escapeHtml(t.task)}</div>` : ''}
+          ${t.check ? `<div class="task-guide-line"><span class="tg-lbl-ok">✅ 过关标准：</span>${escapeHtml(t.check)}</div>` : ''}
+        </div>
+      `;
     }
 
     let state = loadState();
@@ -998,11 +1359,14 @@
         doingTopics.forEach(({ cat, catId, topic }) => {
           html += `
             <div class="focus-chip">
-              <div style="min-width:0;">
-                <div class="focus-chip-title">${escapeHtml(topic.name)}</div>
-                <div class="focus-chip-cat">${escapeHtml(cat)}</div>
+              <div class="focus-chip-top">
+                <div style="min-width:0;">
+                  <div class="focus-chip-title">${escapeHtml(topic.name)}</div>
+                  <div class="focus-chip-cat">${escapeHtml(cat)} · ${escapeHtml(topic.tag || '')}</div>
+                </div>
+                <button class="status-btn status-doing" onclick="cycleTopicStatus('${catId}','${topic.id}')">在学 ↻</button>
               </div>
-              <button class="status-btn status-doing" onclick="cycleTopicStatus('${catId}','${topic.id}')">在学 ↻</button>
+              ${renderGuideHtml(topic)}
             </div>
           `;
         });
@@ -1067,13 +1431,14 @@
               <div class="topic-main">
                 <div class="topic-text" onclick="toggleNote('${t.id}')">
                   <div class="topic-name ${t.status === 'done' ? 'is-done' : ''}">${escapeHtml(t.name)}</div>
-                  <div class="topic-tag">${escapeHtml(t.tag || cat.phase)} · 点此写进度备注</div>
+                  <div class="topic-tag">${escapeHtml(t.tag || cat.phase)} · 点此展开具体任务与备注 ${noteOpen ? '▴' : '▾'}</div>
                   ${t.note && !noteOpen ? `<div class="note-preview">📝 ${escapeHtml(t.note)}</div>` : ''}
                 </div>
                 <button class="status-btn ${stClass}" onclick="cycleTopicStatus('${cat.id}','${t.id}')">${stLabel}</button>
               </div>
               <div class="topic-note-box ${noteOpen ? 'open' : ''}">
-                <textarea class="note-input" id="note-${t.id}" placeholder="记录当前看到第几页、卡点或 GitHub 笔记链接...">${escapeHtml(t.note || '')}</textarea>
+                ${renderGuideHtml(t)}
+                <textarea class="note-input" style="margin-top:8px;" id="note-${t.id}" placeholder="记录当前实验进度、卡点或笔记文件名...">${escapeHtml(t.note || '')}</textarea>
                 <div class="note-actions">
                   <button class="tiny-del" onclick="deleteTopic('${cat.id}','${t.id}')">删除该条</button>
                   <button class="btn-ghost" onclick="saveNote('${cat.id}','${t.id}')">保存备注</button>
@@ -1419,7 +1784,7 @@
     function resetAll() {
       if (!confirm('确定重置为默认路线图并清空所有打卡记录吗？建议先导出备份！')) return;
       localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem(LEGACY_STORAGE_KEY);
+      PREV_STORAGE_KEYS.forEach(k => localStorage.removeItem(k));
       state = loadState();
       render();
       showToast('已重置为默认课程表');
